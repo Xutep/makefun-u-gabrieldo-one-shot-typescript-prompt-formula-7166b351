@@ -32,6 +32,15 @@ function main(): void {
   if (text.trim().length === 0) {
     throw new Error("formula must not be only whitespace");
   }
+  // Gate: exactly one formula — no leading/trailing whitespace and no
+  // control characters (a stray \n, \r, or tab would silently change the
+  // counted output). The formula text itself is unchanged by this check.
+  if (text !== text.trim()) {
+    throw new Error("formula must not have leading or trailing whitespace");
+  }
+  if (/[\u0000-\u001F\u007F]/.test(text)) {
+    throw new Error("formula must not contain control characters");
+  }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "entry.txt"), text, "utf8");
